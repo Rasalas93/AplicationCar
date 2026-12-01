@@ -479,14 +479,23 @@ strip("cpillar", [(-1.22, Y, 1.065), (-1.17, Y, 1.275)], SIDE, GLOSSK, w=0.05, o
 strip("divisor", [(-0.99, Y, 1.055), (-0.975, Y, 1.305)], SIDE, GLOSSK, w=0.022, off=0.0055)
 decal("windshield", [(1.03, 0, 3), (1.01, 0.36, 3), (0.93, 0.65, 3), (0.55, 0.585, 3), (0.12, 0.50, 3), (0.15, 0, 3),
                      (0.12, -0.50, 3), (0.55, -0.585, 3), (0.93, -0.65, 3), (1.01, -0.36, 3)], TOP, GLASS, smooth=2, mirror=False)
-decal("sunroof", [(-0.05, 0.42, 3), (-0.05, -0.42, 3), (-0.72, -0.41, 3), (-0.72, 0.41, 3)], TOP, GLASS, mirror=False)
+
+
+def rrect(x0, x1, hw, r):
+    """Rounded rectangle seen from above: front x0, rear x1, half width hw, corner radius r."""
+    cs = ((x0 - r, hw - r), (x1 + r, hw - r), (x1 + r, r - hw), (x0 - r, r - hw))
+    return [(cx + r * math.cos(a), cy + r * math.sin(a), 3) for i, (cx, cy) in enumerate(cs)
+            for a in np.linspace(i * math.pi / 2, (i + 1) * math.pi / 2, 5)]
+
+
+decal("sunroof_frame", rrect(0.03, -0.66, 0.44, 0.08), TOP, RUBBER, off=0.003, smooth=0, mirror=False)
+decal("sunroof", rrect(0.005, -0.635, 0.415, 0.06), TOP, GLASS, off=0.0045, smooth=0, mirror=False)
 GD = (0.57, 0, -0.82)
 rg = [(-1.50, 0, 1.33), (-1.50, 0.46, 1.325), (-1.58, 0.545, 1.275), (-1.88, 0.635, 1.065), (-1.945, 0.60, 1.02), (-1.955, 0, 1.015)]
 rg += [(x, -y, z) for x, y, z in reversed(rg[1:-1])]
 decal("rearglass_frame", [Vector((-1.73, 0, 1.17)) + (Vector(p) - Vector((-1.73, 0, 1.17))) * 1.035 for p in rg], GD, RUBBER,
       off=0.002, smooth=2, mirror=False)
 decal("rearglass", rg, GD, GLASS, smooth=2, mirror=False)
-strip("roof_rail", [(0.30, 0.615, 3), (-0.60, 0.60, 3), (-1.34, 0.578, 3)], TOP, RUBBER, w=0.022, off=0.003)
 decal("cowl", [(1.12, 0, 3), (1.10, 0.45, 3), (1.02, 0.71, 3), (0.96, 0.68, 3), (1.04, 0.36, 3), (1.06, 0, 3),
                (1.04, -0.36, 3), (0.96, -0.68, 3), (1.02, -0.71, 3), (1.10, -0.45, 3)], TOP, RUBBER, off=0.002, mirror=False)
 
@@ -911,7 +920,7 @@ con.target, con.track_axis, con.up_axis = tgt, "TRACK_NEGATIVE_Z", "UP_Y"
 VIEWS = {
     "hero": ((7.9, 5.5, 0.72), (0.12, 0.0, 0.60), 80, 2.4, (1.9, 0.75, 0.6)),
     "rear": ((-7.6, 5.2, 0.95), (-0.1, 0.0, 0.62), 78, 2.4, (-1.9, 0.75, 0.8)),
-    "foto": ((-1.5, -2.75, 1.72), (-0.60, -0.9, 0.78), 20, 5.6, (-1.0, -0.9, 0.9)),
+    "foto": ((-1.5, -2.75, 2.3), (-0.60, -0.9, 0.78), 20, 5.6, (-1.0, -0.9, 0.9)),
     "side": ((0.0, 11.0, 0.8), (0.0, 0.0, 0.66), 70, 4.0, (0, 0.9, 0.7)),
     "front": ((11.0, 0.0, 0.8), (0.0, 0.0, 0.66), 85, 4.0, (2.2, 0, 0.6)),
     "back": ((-11.0, 0.0, 0.9), (0.0, 0.0, 0.66), 85, 4.0, (-2.1, 0, 0.8)),
