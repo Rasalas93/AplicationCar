@@ -31,7 +31,7 @@ MATRICULA = json.loads(SEMILLA.read_text())["vehiculos"][0]["matricula"]
 XF, XR = 2.209, -2.149
 AXF, AXR = 1.324, -1.324
 TRACK = 0.772
-RW = 0.316
+RW = 0.323
 D = bpy.data
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
@@ -51,8 +51,8 @@ def curve(pts, blur=0.035):
 
 
 ZTOP = curve([(2.209, 0.645), (2.17, 0.715), (2.05, 0.785), (1.70, 0.868), (1.324, 0.935), (1.10, 0.985), (0.99, 1.008),
-              (0.62, 1.21), (0.28, 1.365), (0.02, 1.425), (-0.40, 1.445), (-1.00, 1.43), (-1.50, 1.38),
-              (-1.74, 1.335), (-1.80, 1.24), (-2.00, 1.00), (-2.09, 0.90), (-2.135, 0.74), (-2.149, 0.56)], 0.03)
+              (0.62, 1.21), (0.28, 1.365), (0.02, 1.425), (-0.40, 1.445), (-0.95, 1.425), (-1.30, 1.378),
+              (-1.50, 1.335), (-1.75, 1.165), (-1.97, 1.005), (-2.07, 0.94), (-2.125, 0.80), (-2.149, 0.56)], 0.03)
 ZBOT = curve([(2.209, 0.20), (2.05, 0.165), (-1.85, 0.165), (-2.05, 0.24), (-2.149, 0.33)])
 WID = curve([(2.209, 0.60), (2.16, 0.735), (2.03, 0.825), (1.78, 0.88), (1.324, 0.905), (0.6, 0.9115), (-1.324, 0.9115),
              (-1.8, 0.885), (-2.03, 0.80), (-2.12, 0.70), (-2.149, 0.60)], 0.06)
@@ -280,13 +280,13 @@ def M_paint():
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Coat Weight"].default_value = 1.0
     b.inputs["Coat Roughness"].default_value = 0.025
-    b.inputs["Coat IOR"].default_value = 1.6
+    b.inputs["Coat IOR"].default_value = 1.5
     n, ln = m.node_tree.nodes, m.node_tree.links
     lw = n.new("ShaderNodeLayerWeight")
     lw.inputs["Blend"].default_value = 0.35
     ramp = n.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (0.62, 0.012, 0.022, 1)
-    ramp.color_ramp.elements[1].color = (0.10, 0.0, 0.006, 1)
+    ramp.color_ramp.elements[0].color = (0.50, 0.006, 0.014, 1)
+    ramp.color_ramp.elements[1].color = (0.07, 0.0, 0.004, 1)
     ln.new(lw.outputs["Facing"], ramp.inputs["Fac"])
     tc = n.new("ShaderNodeTexCoord")
     vor = n.new("ShaderNodeTexVoronoi")
@@ -424,8 +424,7 @@ if A.clay:
     DISC = clay
 else:
     PAINT = M_paint()
-    GLASS = principled("glass", **{"Base Color": (0.004, 0.006, 0.008, 1), "Roughness": 0.02, "Metallic": 0.0,
-                                   "Coat Weight": 1.0, "Coat Roughness": 0.0, "IOR": 1.55})
+    GLASS = principled("glass", **{"Base Color": (0.008, 0.009, 0.011, 1), "Roughness": 0.03, "Metallic": 1.0})
     RUBBER = principled("rubber", **{"Base Color": (0.008, 0.008, 0.008, 1), "Roughness": 0.55})
     GLOSSK = principled("glossk", **{"Base Color": (0.006, 0.006, 0.007, 1), "Roughness": 0.08, "Coat Weight": 1.0})
     GRILLE = principled("grille", **{"Base Color": (0.01, 0.01, 0.011, 1), "Roughness": 0.4})
@@ -437,11 +436,11 @@ else:
     HEAD = principled("head", **{"Base Color": (0.30, 0.31, 0.33, 1), "Metallic": 1.0, "Roughness": 0.22,
                                  
                                  "Coat Weight": 1.0, "Coat Roughness": 0.0})
-    TAIL = principled("tail", **{"Base Color": (0.07, 0.0, 0.002, 1), "Roughness": 0.08, "Coat Weight": 1.0,
-                                 "Emission Color": (1, 0.02, 0.01, 1), "Emission Strength": 0.12})
+    TAIL = principled("tail", **{"Base Color": (0.20, 0.0, 0.003, 1), "Roughness": 0.08, "Coat Weight": 1.0,
+                                 "Emission Color": (1, 0.02, 0.01, 1), "Emission Strength": 0.3})
     TYRE = M_tyre()
     E_WHITE = M_emit("ewhite", (0.85, 0.92, 1.0), 34)
-    E_RED = M_emit("ered", (1.0, 0.03, 0.01), 9)
+    E_RED = M_emit("ered", (1.0, 0.03, 0.0), 1.6)
     E_AMBER = principled("amber", **{"Base Color": (0.8, 0.25, 0.01, 1), "Roughness": 0.1, "Coat Weight": 1.0})
     PLATE = principled("plate", **{"Base Color": (0.82, 0.82, 0.80, 1), "Roughness": 0.35})
     PLATEB = principled("plateb", **{"Base Color": (0.0, 0.07, 0.45, 1), "Roughness": 0.35})
@@ -458,18 +457,36 @@ SIDE, TOP, FRONT, REAR = (0, -1, 0), (0, 0, -1), (-1, 0, 0), (1, 0, 0)
 Y = 1.2
 
 # glazing
-dlo = [(0.97, Y, 0.975), (-0.3, Y, 1.012), (-1.2, Y, 1.058), (-1.74, Y, 1.105), (-1.56, Y, 1.215), (-1.2, Y, 1.292),
-       (-0.6, Y, 1.338), (-0.05, Y, 1.332), (0.28, Y, 1.255), (0.62, Y, 1.108), (0.86, Y, 1.012)]
-ctr = Vector((-0.5, Y, 1.15))
-decal("dlo_frame", [ctr + (Vector(p) - ctr) * 1.045 for p in dlo], SIDE, RUBBER, off=0.002, smooth=2)
-decal("dlo", dlo, SIDE, GLASS, off=0.004, smooth=2)
-strip("bpillar", [(-0.30, Y, 0.99), (-0.27, Y, 1.36)], SIDE, GLOSSK, w=0.085, off=0.0055)
-strip("cpillar", [(-1.22, Y, 1.04), (-1.16, Y, 1.31)], SIDE, GLOSSK, w=0.05, off=0.0055)
+def grow(pts, d):
+    """Side-view outline pushed outward by d."""
+    cx, cz = sum(p[0] for p in pts) / len(pts), sum(p[2] for p in pts) / len(pts)
+    out = []
+    for a, p, b in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
+        n = Vector((b[2] - a[2], 0, a[0] - b[0])).normalized()
+        if n.dot(Vector((p[0] - cx, 0, p[2] - cz))) < 0:
+            n = -n
+        out.append(Vector(p) + n * d)
+    return out
+
+
+dlo = [(0.97, Y, 0.975), (-0.3, Y, 1.012), (-1.2, Y, 1.058), (-1.50, Y, 1.105), (-1.63, Y, 1.165), (-1.66, Y, 1.185),
+       (-1.62, Y, 1.195), (-1.45, Y, 1.24), (-1.2, Y, 1.288), (-0.6, Y, 1.338), (-0.05, Y, 1.332), (0.28, Y, 1.255),
+       (0.62, Y, 1.108), (0.86, Y, 1.012)]
+decal("dlo_frame", grow(dlo, 0.02), SIDE, CHROME, off=0.003, smooth=2)
+decal("dlo", dlo, SIDE, GLASS, off=0.0045, smooth=2)
+strip("bpillar", [(-0.30, Y, 1.005), (-0.275, Y, 1.325)], SIDE, GLOSSK, w=0.085, off=0.0055)
+strip("cpillar", [(-1.22, Y, 1.065), (-1.17, Y, 1.275)], SIDE, GLOSSK, w=0.05, off=0.0055)
+strip("divisor", [(-0.99, Y, 1.055), (-0.975, Y, 1.305)], SIDE, GLOSSK, w=0.022, off=0.0055)
 decal("windshield", [(1.03, 0, 3), (1.01, 0.36, 3), (0.93, 0.65, 3), (0.55, 0.585, 3), (0.12, 0.50, 3), (0.15, 0, 3),
                      (0.12, -0.50, 3), (0.55, -0.585, 3), (0.93, -0.65, 3), (1.01, -0.36, 3)], TOP, GLASS, smooth=2, mirror=False)
 decal("sunroof", [(-0.05, 0.42, 3), (-0.05, -0.42, 3), (-0.72, -0.41, 3), (-0.72, 0.41, 3)], TOP, GLASS, mirror=False)
-decal("rearglass", [(-3, 0, 1.03), (-3, 0.60, 1.035), (-3, 0.645, 1.07), (-3, 0.50, 1.275), (-3, 0, 1.285), (-3, -0.50, 1.275),
-                    (-3, -0.645, 1.07), (-3, -0.60, 1.035)], REAR, GLASS, smooth=2, mirror=False)
+GD = (0.57, 0, -0.82)
+rg = [(-1.50, 0, 1.33), (-1.50, 0.46, 1.325), (-1.58, 0.545, 1.275), (-1.88, 0.635, 1.065), (-1.945, 0.60, 1.02), (-1.955, 0, 1.015)]
+rg += [(x, -y, z) for x, y, z in reversed(rg[1:-1])]
+decal("rearglass_frame", [Vector((-1.73, 0, 1.17)) + (Vector(p) - Vector((-1.73, 0, 1.17))) * 1.035 for p in rg], GD, RUBBER,
+      off=0.002, smooth=2, mirror=False)
+decal("rearglass", rg, GD, GLASS, smooth=2, mirror=False)
+strip("roof_rail", [(0.30, 0.615, 3), (-0.60, 0.60, 3), (-1.34, 0.578, 3)], TOP, RUBBER, w=0.022, off=0.003)
 decal("cowl", [(1.12, 0, 3), (1.10, 0.45, 3), (1.02, 0.71, 3), (0.96, 0.68, 3), (1.04, 0.36, 3), (1.06, 0, 3),
                (1.04, -0.36, 3), (0.96, -0.68, 3), (1.02, -0.71, 3), (1.10, -0.45, 3)], TOP, RUBBER, off=0.002, mirror=False)
 
@@ -488,15 +505,39 @@ for nm, ring in (("ring1", proj), ("ring2", proj2)):
 strip("blade", [(2.09, 0.52, 0.63), (1.95, 0.79, 0.668), (1.72, 0.885, 0.742)], HD, CHROME, w=0.016, off=0.0075)
 strip("drl", [(2.09, 0.52, 0.63), (1.95, 0.79, 0.668), (1.72, 0.885, 0.742)], HD, E_WHITE, w=0.007, off=0.0095)
 decal("indicator", [(1.60, 0.865, 0.805), (1.46, 0.875, 0.825), (1.56, 0.89, 0.785), (1.66, 0.88, 0.775)], HD, E_AMBER, off=0.009, h=0.012)
-TD = (0.62, -0.72, -0.25)
-tail = [(-2.115, 0.58, 1.01), (-2.02, 0.80, 1.045), (-1.75, 0.89, 1.04), (-1.42, 0.90, 0.985), (-1.74, 0.915, 0.90),
-        (-2.03, 0.83, 0.80), (-2.14, 0.60, 0.79)]
-decal("taillamp", tail, TD, TAIL, off=0.006, h=0.014, smooth=3)
-decal("tailglow", [(-2.11, 0.62, 0.97), (-2.02, 0.80, 0.995), (-1.76, 0.89, 0.99), (-1.56, 0.905, 0.965), (-1.76, 0.91, 0.935),
-                   (-2.03, 0.83, 0.90), (-2.125, 0.63, 0.90)], TD, E_RED, off=0.009, h=0.014, smooth=3)
+TD = (0.55, -0.65, -0.45)
 
-decal("tailclear", [(-2.12, 0.62, 0.875), (-2.04, 0.82, 0.88), (-1.90, 0.885, 0.885), (-1.92, 0.89, 0.845), (-2.04, 0.83, 0.83),
-                    (-2.13, 0.63, 0.825)], TD, HEAD, off=0.009, h=0.014, smooth=2)
+
+def S_(x, z):
+    """Point of the left flank at (x, z)."""
+    return BVH.ray_cast(Vector((x, 4, z)), Vector((0, -1, 0)))[0]
+
+
+def R_(y, z):
+    """Point of the rear face at (y, z)."""
+    return BVH.ray_cast(Vector((-4, y, z)), Vector((1, 0, 0)))[0]
+
+
+def T_(x, y):
+    """Point of the top at (x, y)."""
+    return BVH.ray_cast(Vector((x, y, 4)), Vector((0, 0, -1)))[0]
+
+
+tail = [S_(-1.46, 0.985), S_(-1.60, 1.03), S_(-1.71, 1.068), T_(-1.775, 0.745), T_(-1.82, 0.70), T_(-1.90, 0.67), T_(-1.97, 0.63),
+        R_(0.60, 0.95), R_(0.585, 0.86), R_(0.60, 0.775), R_(0.74, 0.765), S_(-2.06, 0.775), S_(-1.97, 0.80), S_(-1.90, 0.855),
+        S_(-1.85, 0.92), S_(-1.70, 0.945), S_(-1.56, 0.965)]
+decal("taillamp_frame", [Vector(q) for q in tail], TD, GLOSSK, off=0.004, h=0.014, smooth=2)
+ctr = sum(tail, Vector()) / len(tail)
+decal("taillamp", [ctr + (q - ctr) * 0.955 for q in tail], TD, TAIL, off=0.0065, h=0.014, smooth=2)
+decal("tailglow", [S_(-1.53, 0.985), S_(-1.62, 1.012), S_(-1.72, 1.045), T_(-1.80, 0.725), T_(-1.90, 0.69), T_(-1.955, 0.655),
+                   R_(0.63, 0.955), R_(0.76, 0.945), S_(-1.97, 0.95), S_(-1.86, 0.955), S_(-1.70, 0.965), S_(-1.58, 0.972)],
+      TD, E_RED, off=0.009, h=0.014, smooth=2)
+decal("tailclear", [R_(0.635, 0.90), R_(0.74, 0.905), R_(0.80, 0.895), R_(0.81, 0.85), R_(0.74, 0.835), R_(0.635, 0.84)],
+      TD, HEAD, off=0.0095, h=0.012, smooth=2)
+fl = [Vector((-1.71 + 0.085 * math.cos(a), -Y, 0.80 + 0.075 * math.sin(a))) for a in np.linspace(0, 6.283, 20)[:-1]]
+decal("fuel_flap", fl, (0, 1, 0), RUBBER, off=0.002, h=0.02, smooth=0, mirror=False)
+decal("fuel_flap_in", [Vector((-1.71, -Y, 0.80)) + (q - Vector((-1.71, -Y, 0.80))) * 0.93 for q in fl], (0, 1, 0), PAINT, off=0.0035,
+      h=0.02, smooth=0, mirror=False)
 
 # front fascia
 decal("grille_up", [(3, 0.36, 0.625), (3, -0.36, 0.625), (3, -0.31, 0.572), (3, 0.31, 0.572)], FRONT, GRILLE, mirror=False, h=0.02, smooth=1)
@@ -563,8 +604,57 @@ for sy in (1, -1):
 bm = bmesh.new()
 bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=0.006, radius2=0.002, depth=0.30)
 ant = new_obj("antenna", bm, [RUBBER])
-ant.location = (-1.42, 0, ZTOP(-1.3) + 0.09)
+ant.location = (-1.30, 0, ZTOP(-1.2) + 0.09)
 ant.rotation_euler = (0, -0.9, 0)
+
+
+
+def build_spoiler():
+    """Roof spoiler over the tailgate: a tapered wing whose ends drop onto the pillars."""
+    us = [-1, -0.985, -0.95, -0.88, -0.7, -0.4, 0, 0.4, 0.7, 0.88, 0.95, 0.985, 1]
+    vs = [0, 0.15, 0.3, 0.45, 0.6, 0.74, 0.86, 0.94, 0.985, 1]
+    xle, z0 = -1.34, ZTOP(-1.34)
+    bm = bmesh.new()
+    top, bot = [], []
+    for u in us:
+        rt, rb = [], []
+        for v in vs:
+            x = xle + (-1.81 + 0.03 * u * u + 0.10 * u ** 4 - xle) * v
+            y = u * (0.628 - 0.035 * v) * (1 - 0.07 * sstep(0.7, 1.0, v))
+            zt = max(z0 - 0.075 * v ** 1.3, ZTOP(x)) + 0.003 - 0.03 * abs(u) ** 4 * v
+            zb = zt - (0.055 * (1 - v) ** 0.8 + 0.014)
+            hit = BVH.ray_cast(Vector((x, y, 4)), Vector((0, 0, -1)))[0]
+            fin = sstep(0.86, 0.99, abs(u)) * (1 - sstep(0.5, 0.92, v))
+            if hit:
+                zb = zb + (min(zb, hit.z - 0.012) - zb) * fin
+            rt.append(bm.verts.new((x, y, zt)))
+            rb.append(bm.verts.new((x, y, zb)))
+        top.append(rt)
+        bot.append(rb)
+    nu, nv = len(us), len(vs)
+    for i in range(nu - 1):
+        for j in range(nv - 1):
+            bm.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1]))
+            bm.faces.new((bot[i][j], bot[i][j + 1], bot[i + 1][j + 1], bot[i + 1][j]))
+        for j in (0, nv - 1):
+            bm.faces.new((top[i][j], bot[i][j], bot[i + 1][j], top[i + 1][j]))
+    for i in (0, nu - 1):
+        for j in range(nv - 1):
+            bm.faces.new((top[i][j], top[i][j + 1], bot[i][j + 1], bot[i][j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = new_obj("spoiler", bm, [PAINT])
+    o.modifiers.new("s", "SUBSURF").levels = 2
+    o.modifiers["s"].render_levels = 2
+    return o
+
+
+build_spoiler()
+box("brake3", (0.012, 0.34, 0.01), (-1.805, 0, ZTOP(-1.34) - 0.082), TAIL, bevel=0.003)
+strip("spoiler_seam", [(-1.335, -0.60, 3), (-1.335, 0.60, 3)], TOP, RUBBER, mirror=False)
+wp = BVH.ray_cast(Vector((-1.93, 0, 4)), Vector((0, 0, -1)))[0]
+box("wiper_pivot", (0.06, 0.07, 0.035), wp + Vector((-0.005, 0, 0.012)), RUBBER, bevel=0.012, rot=(0, -0.6, 0))
+box("wiper_arm", (0.022, 0.30, 0.012), wp + Vector((0.012, -0.17, 0.03)), RUBBER, bevel=0.004, rot=(0, -0.6, 0))
+box("wiper_blade", (0.012, 0.27, 0.02), wp + Vector((0.03, -0.20, 0.028)), RUBBER, bevel=0.004, rot=(0, -0.6, 0))
 
 
 # plates and badges
@@ -637,42 +727,42 @@ def revolve(profile, seg=96):
 
 
 def wheel():
+    """215/50 R17 tyre on a 15-spoke alloy."""
     parts = []
     tp = [(0.203, -0.088), (0.222, -0.100), (0.262, -0.108), (0.296, -0.100), (0.311, -0.086), (0.316, -0.07),
           (0.3165, -0.045), (0.3125, -0.040), (0.3125, -0.032), (0.3165, -0.027), (0.3165, 0.027), (0.3125, 0.032),
           (0.3125, 0.040), (0.3165, 0.045), (0.316, 0.07), (0.311, 0.086), (0.296, 0.100), (0.262, 0.108),
           (0.222, 0.100), (0.203, 0.088)]
+    tp = [(0.217 + (r - 0.203) * 0.938, y * 1.05) for r, y in tp]
     tyre = new_obj("tyre", revolve(tp), [TYRE])
     tyre.modifiers.new("s", "SUBSURF").levels = 1
     tyre.modifiers["s"].render_levels = 1
     parts.append(tyre)
     rp = [(0.212, 0.094), (0.212, 0.082), (0.196, 0.076), (0.186, 0.02), (0.186, -0.09), (0.207, -0.095),
           (0.203, -0.10), (0.178, -0.094), (0.178, 0.02), (0.188, 0.086), (0.200, 0.097)]
-    parts.append(new_obj("barrel", revolve(rp, 72), [ALLOY]))
+    parts.append(new_obj("barrel", revolve([(r + 0.014, y * 1.05) for r, y in rp], 72), [ALLOY]))
     parts.append(new_obj("hub", revolve([(0.0, 0.058), (0.05, 0.062), (0.072, 0.055), (0.078, 0.03), (0.0, 0.03)], 48), [ALLOY]))
     parts.append(new_obj("cap", revolve([(0.0, 0.066), (0.026, 0.065), (0.03, 0.058), (0.0, 0.058)], 32), [FORD]))
     parts.append(new_obj("disc", revolve([(0.05, 0.012), (0.150, 0.012), (0.150, -0.012), (0.05, -0.012)], 64), [DISC]))
     cal = box("caliper", (0.07, 0.05, 0.13), (0.125, 0.0, 0.0), GRILLE, bevel=0.012)
     parts.append(cal)
     for i in range(5):
-        a0 = 2 * math.pi * i / 5 + math.pi / 2
+        a0 = 2 * math.pi * (i + 0.5) / 5
         lug = new_obj("lug", revolve([(0.0, 0.070), (0.008, 0.070), (0.010, 0.056), (0.0, 0.056)], 6), [CHROME])
-        lug.location = (0.052 * math.cos(a0 + 0.628), 0, 0.052 * math.sin(a0 + 0.628))
+        lug.location = (0.052 * math.cos(a0), 0, 0.052 * math.sin(a0))
         parts.append(lug)
-        for da in (-0.20, 0.20):
-            bm = bmesh.new()
-            bmesh.ops.create_cube(bm, size=1.0)
-            for v in bm.verts:
-                t = v.co.z + 0.5
-                v.co.x *= 0.034 - 0.012 * t
-                v.co.y = v.co.y * (0.03 - 0.008 * t) + 0.052 + 0.03 * t ** 1.6
-                v.co.z = 0.055 + t * 0.142
-            bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.005, segments=2, affect="EDGES")
-            sp = new_obj("spoke", bm, [ALLOY])
-            aa = a0 + da * 0.55
-            sp.matrix_world = Matrix.Rotation(-(aa - math.pi / 2), 4, "Y") @ Matrix.Rotation(-da * 0.45, 4, "Y")
-            sp.matrix_world = Matrix.Rotation(-(a0 - math.pi / 2), 4, "Y") @ Matrix.Translation((da * 0.10, 0, 0)) @ Matrix.Rotation(da * 0.50, 4, "Y")
-            parts.append(sp)
+    for i in range(15):
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        for v in bm.verts:
+            t = v.co.z + 0.5
+            v.co.x *= 0.021 - 0.008 * t
+            v.co.y = v.co.y * (0.028 - 0.010 * t) + 0.050 + 0.036 * t ** 1.6
+            v.co.z = 0.06 + t * 0.153
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.003, segments=2, affect="EDGES")
+        sp = new_obj("spoke", bm, [ALLOY])
+        sp.matrix_world = Matrix.Rotation(2 * math.pi * i / 15, 4, "Y")
+        parts.append(sp)
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts:
         p.select_set(True)
@@ -756,7 +846,9 @@ if A.glb:
         b = m.node_tree.nodes["Principled BSDF"]
         for l in list(b.inputs["Base Color"].links) + list(b.inputs["Normal"].links):
             m.node_tree.links.remove(l)
-    PAINT.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.42, 0.006, 0.014, 1)
+    PAINT.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.36, 0.004, 0.011, 1)
+    for k, v in (("Base Color", (0.004, 0.006, 0.008, 1)), ("Metallic", 0.0), ("Coat Weight", 1.0)):
+        GLASS.node_tree.nodes["Principled BSDF"].inputs[k].default_value = v
     for o in D.objects:
         o.select_set(o.type in ("MESH", "FONT"))
     bpy.context.view_layer.objects.active = body
@@ -819,6 +911,7 @@ con.target, con.track_axis, con.up_axis = tgt, "TRACK_NEGATIVE_Z", "UP_Y"
 VIEWS = {
     "hero": ((7.9, 5.5, 0.72), (0.12, 0.0, 0.60), 80, 2.4, (1.9, 0.75, 0.6)),
     "rear": ((-7.6, 5.2, 0.95), (-0.1, 0.0, 0.62), 78, 2.4, (-1.9, 0.75, 0.8)),
+    "foto": ((-1.5, -2.75, 1.72), (-0.60, -0.9, 0.78), 20, 5.6, (-1.0, -0.9, 0.9)),
     "side": ((0.0, 11.0, 0.8), (0.0, 0.0, 0.66), 70, 4.0, (0, 0.9, 0.7)),
     "front": ((11.0, 0.0, 0.8), (0.0, 0.0, 0.66), 85, 4.0, (2.2, 0, 0.6)),
     "back": ((-11.0, 0.0, 0.9), (0.0, 0.0, 0.66), 85, 4.0, (-2.1, 0, 0.8)),
@@ -905,7 +998,7 @@ def lamps(k):
     if A.clay:
         return
     E_WHITE.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 34 * k
-    E_RED.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.4 + 8.6 * k
+    E_RED.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.3 + 1.3 * k
     for o in D.objects:
         if o.name.startswith("beam"):
             o.data.energy = 900 * k
