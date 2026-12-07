@@ -61,7 +61,7 @@ export function crearApi({ semilla, repo, archivos, hoy }) {
     const venc = proximosVencimientos(v, h).vencimientos;
     const visitas = [...v.visitas].reverse().map(x => ({ ...x, archivos: v.archivos.filter(a => a.destino.tipo === 'visita' && a.destino.id === x.id) }));
     return {
-      vehiculo: resumenVehiculo(v), odometro: v.odometro, visitas,
+      vehiculo: resumenVehiculo(v), odometro: v.odometro, visitas, kilometraje: { lecturas: v.inspecciones || [], kmDia: v.kmDia, fuente: v.kmDiaFuente },
       tareas: v.tareas.filter(t => t.intervalo).map(t => ({ clave: t.clave, titulo: t.titulo, zona: t.zona, ultima: t.ultima || null, vencimiento: venc.find(x => x.clave === t.clave) })),
       resumen: { visitas: visitas.length, total: Math.round(visitas.reduce((s, x) => s + (x.importe || 0), 0) * 100) / 100, ultima: visitas[0] ? visitas[0].fecha : null }
     };

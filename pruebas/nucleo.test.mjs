@@ -5,10 +5,11 @@ import fs from 'node:fs';
 import { vencimiento, proximosVencimientos, zonas, cuenta, fechaPorKm } from '../src/nucleo/reglas.js';
 import { masMeses, dias } from '../src/nucleo/fechas.js';
 import { crearApi } from '../src/nucleo/api.js';
+import { conKilometraje } from '../src/nucleo/kilometraje.js';
 import { repositorioLocal, almacenArchivos } from '../src/nucleo/almacen.js';
 
 const semilla = JSON.parse(fs.readFileSync(new URL('../datos/semilla.json', import.meta.url)));
-const FOCUS = semilla.vehiculos[0], HOY = '2026-11-11';
+const FOCUS = conKilometraje(semilla.vehiculos[0]), HOY = '2026-11-11';
 const ctx = { hoy: HOY, odometro: { km: 165360, fecha: '2026-11-02' }, kmDia: 14.6, horizonte: masMeses(HOY, 3) };
 const api = () => crearApi({ semilla, repo: repositorioLocal('t:', null), archivos: almacenArchivos('t', null), hoy: () => HOY });
 

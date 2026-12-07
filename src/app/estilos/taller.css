@@ -56,6 +56,11 @@ a.boton{text-decoration:none;color:var(--tinta)}
 .resumenT .boton .ic{width:17px;height:17px}
 .proxT{margin-top:2px}
 .proxT .fila{min-height:48px}
+.kmT{padding:4px 12px}
+.lecturaT{display:grid;grid-template-columns:1fr auto 92px;align-items:center;gap:10px;min-height:30px;border-bottom:1px solid var(--linea);font:600 12px var(--fDato)}
+.lecturaT:last-child{border-bottom:0}
+.lecturaT span{color:var(--tenue)}.lecturaT b{font:800 13px var(--fDato)}.lecturaT small{text-align:right;color:var(--ok)}
+.lecturaT.mal small{color:var(--alerta)}
 .visitaT{display:flex;align-items:stretch;gap:10px;width:100%;margin-bottom:6px;padding:8px 10px 8px 8px;border-radius:14px;text-align:left;background:linear-gradient(180deg,var(--card1),var(--card2));border:1px solid var(--linea)}
 .fechaT{flex:none;width:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;background:color-mix(in srgb,var(--acento) 14%,transparent);color:var(--acento)}
 .fechaT b{font:900 20px/1 var(--fTitulo)}

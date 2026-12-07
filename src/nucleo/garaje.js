@@ -1,6 +1,7 @@
 /** Garaje: los vehículos (semilla + creados en el móvil) y el ensamblado de cada uno con lo guardado. */
 import { TIPOS, vehiculoDesdePlantilla } from './tipos.js';
 import { aplicarVisitas, gastoDeVisita } from './taller.js';
+import { conKilometraje } from './kilometraje.js';
 
 const dma = f => f ? f.split('-').reverse().join('/') : '';
 const porFecha = (a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0;
@@ -10,7 +11,7 @@ export function crearGaraje({ semilla, repo, archivos }) {
   const propios = () => repo.obtener('garaje', []);
   const base = id => {
     const s = semilla.vehiculos.find(v => v.id === id);
-    if (s) return s;
+    if (s) return conKilometraje(s);
     const d = propios().find(v => v.id === id);
     return d ? vehiculoDesdePlantilla(d, semilla.vehiculos[0]) : null;
   };

@@ -1,5 +1,5 @@
 /** Datos útiles del vehículo: la plantilla más lo editado en el móvil; cada valor lleva su fuente. */
-export const FUENTES = ['documento', 'verbal', 'ejemplo'];
+export const FUENTES = ['documento', 'estimado', 'verbal', 'ejemplo'];
 
 export function validarCampo(c) {
   if (!c || !c.clave) return 'clave';

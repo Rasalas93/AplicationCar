@@ -4,7 +4,7 @@ import { pintarFondo } from '../skin/motor.js';
 import { esc } from '../formato.js';
 import { elegirArchivo, botonesAdjuntar, enlazarAdjuntar, filaArchivo, abrirVisor } from '../visor.js';
 
-const FUENTE = { documento: ['ok', 'documento'], verbal: ['falta', 'verbal'], ejemplo: ['ej', 'ejemplo'], manual: ['', 'a mano'] };
+const FUENTE = { documento: ['ok', 'documento'], estimado: ['falta', 'estimado'], verbal: ['falta', 'verbal'], ejemplo: ['ej', 'ejemplo'], manual: ['', 'a mano'] };
 
 const ICO = {
   pdf: '<path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h5M8 14h5"/>',
@@ -36,13 +36,13 @@ export function pantallaGuantera({ raiz, cliente, temaActual }) {
     enlazarAdjuntar(h, async f => { await cerrarHoja(); guardarEn(d.id, f); });
   }
 
-  /** Un dato útil: valor y fuente (documento, verbal o ejemplo). */
+  /** Un dato útil: valor y fuente (documento, estimado, verbal o ejemplo). */
   function abrirCampo(c) {
     if (c.fija) { tocar('toque'); avisar('La matrícula sale del documento'); return; }
     const st = { fuente: c.fuente ? c.fuente.tipo : 'verbal' };
     const h = abrirHoja(`<div class="hcab"><h2>${esc(c.etiqueta)}</h2>${c.fuente ? `<span class="chip">${esc(c.fuente.cita || '')}</span>` : ''}</div>
       <input class="entrada" id="valorC" value="${esc(c.valor || '')}" maxlength="160" ${c.tel ? 'inputmode="tel" placeholder="Teléfono"' : 'placeholder="Escribe el dato"'}>
-      <span class="lbl">Fuente</span><div class="chips fuentes">${['documento', 'verbal', 'ejemplo'].map(f => `<button class="chip${f === st.fuente ? ' on' : ''}" data-fuente="${f}">${FUENTE[f][1]}</button>`).join('')}</div>
+      <span class="lbl">Fuente</span><div class="chips fuentes">${['documento', 'estimado', 'verbal', 'ejemplo'].map(f => `<button class="chip${f === st.fuente ? ' on' : ''}" data-fuente="${f}">${FUENTE[f][1]}</button>`).join('')}</div>
       <div class="acciones">${c.tel && c.valor ? `<a class="boton" href="tel:${esc(c.valor.replace(/\s/g, ''))}">${icono('tel')}Llamar</a>` : ''}<button class="boton pri" data-guardar>Guardar</button><button class="boton" data-cerrar>Cerrar</button></div>`);
     h.querySelectorAll('[data-fuente]').forEach(b => b.onclick = () => { tocar('tic'); st.fuente = b.dataset.fuente; h.querySelectorAll('[data-fuente]').forEach(x => x.classList.toggle('on', x === b)); });
     h.querySelector('[data-cerrar]').onclick = () => { tocar('toque'); cerrarHoja(); };

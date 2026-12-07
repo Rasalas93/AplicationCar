@@ -1,5 +1,5 @@
 /** Historial de taller (funciones puras): validar una visita, pasarla a Gastos y recalcular las tareas que hizo. */
-import { masMeses } from './fechas.js';
+import { desdeUltima } from './reglas.js';
 
 const dma = f => f.split('-').reverse().join('/');
 
@@ -27,7 +27,7 @@ export function aplicarVisitas(v, visitas, conTicket = () => false) {
   const tareas = v.tareas.map(t => {
     const u = orden.filter(x => x.trabajos.includes(t.clave)).pop();
     if (!u || !t.intervalo) return t;
-    const i = t.intervalo, regla = { tipo: 'fecha-o-km', fecha: i.meses ? masMeses(u.fecha, i.meses) : null, km: i.km && u.km ? u.km + i.km : null };
+    const regla = desdeUltima(u, t.intervalo);
     if (!regla.fecha && !regla.km) return t;
     const ticket = conTicket(u.id), donde = u.taller ? ` · ${u.taller}` : '';
     const p = programados.find(x => x.id === t.gasto);

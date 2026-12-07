@@ -67,7 +67,7 @@ export function pantallaInicio({ raiz, cliente, temaActual, ir, abrirAspecto, ab
     const f = vm.filas.find(x => x.clave === clave);
     tocar(desdeZona ? f.nivel : 'toque');
     const T = temaActual(), color = { rojo: T.estados.alerta, ambar: T.estados.falta, verde: T.estados.ok }[f.nivel];
-    const cifra = f.estado === 'a-verificar' ? `<strong>?</strong><span>${esc(f.pendiente)}<br>Adjunta el documento para quitar el aviso</span>`
+    const cifra = f.estado === 'a-verificar' ? `<strong>?</strong><span>${esc(f.pendiente)}<br>${f.vence ? `Orientativo: ${larga(f.vence.fecha)}${f.vence.km ? ` o ${km(f.vence.km)}` : ''}` : 'Adjunta el documento para quitar el aviso'}</span>`
       : !f.vence ? `<strong>OK</strong><span>${esc(f.detalle)}</span>`
       : `<strong>${f.faltan.dias}</strong><span>días · ${f.vence.por === 'km' ? 'por km' : 'por fecha'}<br>${larga(f.vence.fecha)}${f.vence.km ? ` o ${km(f.vence.km)}` : ''}</span>`;
     const fuente = f.fuente ? `${esc(f.fuente.cita || f.fuente.quien || f.fuente.tipo)}${f.fuente.url ? ` · <a href="${f.fuente.url}" target="_blank" rel="noopener">BOE</a>` : ''}` : '—';
