@@ -1,5 +1,5 @@
 {
- "$comentario": "Primer vehículo de la app. Datos del coche: informe DGT (10/11/2026), tarjeta ITV y ficha técnica; km reales de las ITV. Gastos con ejemplo=true son de ejemplo. Sin titular, bastidor, domicilio ni póliza.",
+ "$comentario": "Primer vehículo de la app. Datos del coche: informe DGT (10/11/2026), tarjeta ITV y ficha técnica; km reales de las ITV y lectura del propietario. Gastos con ejemplo=true son de ejemplo. Sin titular, bastidor, domicilio ni póliza.",
  "version": 1,
  "hoyDatos": "2026-11-11",
  "vehiculos": [
@@ -92,6 +92,11 @@
      "km": 165360,
      "resultado": "favorable",
      "fuente": "Tarjeta ITV"
+    },
+    {
+     "fecha": "2026-12-07",
+     "km": 165786,
+     "fuente": "Lectura del propietario (PincheOrcaAsesina)"
     }
    ],
    "consumo": {
