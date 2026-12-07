@@ -120,7 +120,7 @@ test('datos útiles: matrícula de la semilla, cada valor con su fuente y editab
   let f = (await pide(api, '/vehiculos/focus/ficha')).cuerpo;
   const campo = k => f.grupos.flatMap(g => g.campos).find(c => c.clave === k);
   assert.deepEqual([campo('matricula').valor, campo('matricula').fuente.tipo], [semilla.vehiculos[0].matricula, 'documento']);
-  assert.deepEqual([campo('neumaticos').fuente.tipo, campo('aceite').fuente.tipo, campo('correa').fuente.tipo, campo('taller').fuente], ['documento', 'ejemplo', 'verbal', null]);
+  assert.deepEqual([campo('neumaticos').fuente.tipo, campo('aceite').fuente.tipo, campo('correa').fuente.tipo, campo('taller').fuente], ['documento', 'ejemplo', 'estimado', null]);
   assert.equal((await pide(api, '/vehiculos/focus/ficha', 'POST', { clave: 'taller', valor: '600 000 000', fuente: 'verbal' })).estado, 201);
   f = (await pide(api, '/vehiculos/focus/ficha')).cuerpo;
   assert.deepEqual([campo('taller').valor, campo('taller').fuente.tipo], ['600 000 000', 'verbal']);

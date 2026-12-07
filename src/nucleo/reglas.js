@@ -9,10 +9,21 @@ export function fechaPorKm(km, odometro, kmDia) {
   return masDias(odometro.fecha, Math.ceil((km - odometro.km) / kmDia));
 }
 
+/** Próximo vencimiento desde la última vez que se hizo: fecha + meses y km + km del intervalo. */
+export function desdeUltima(ultima, intervalo) {
+  return { tipo: 'fecha-o-km', fecha: intervalo.meses ? masMeses(ultima.fecha, intervalo.meses) : null, km: intervalo.km && ultima.km ? ultima.km + intervalo.km : null };
+}
+
 /** Calcula un vencimiento de una tarea del plan. */
-export function vencimiento(tarea, { hoy, odometro, kmDia, horizonte }) {
+export function vencimiento(tarea, ctx) {
+  const { hoy, odometro, kmDia, horizonte } = ctx;
   const r = tarea.regla || {}, base = { clave: tarea.clave, titulo: tarea.titulo, zona: tarea.zona || null, detalle: tarea.detalle, fuente: tarea.fuente, ejemplo: !!tarea.ejemplo, gasto: tarea.gasto || null, taller: !!tarea.intervalo };
   if (r.tipo === 'sin-dato') return { ...base, estado: ESTADOS.A_VERIFICAR, nivel: NIVEL.AMBAR, vence: null, faltan: null, pendiente: tarea.pendiente || 'Falta dato' };
+  if (r.tipo === 'desde-ultima') {
+    const v = vencimiento({ ...tarea, regla: desdeUltima(tarea.ultima, tarea.intervalo) }, ctx);
+    const dudoso = tarea.ultima.estimado || tarea.intervalo.verificado === false;
+    return dudoso && v.nivel !== NIVEL.ROJO ? { ...v, estado: ESTADOS.A_VERIFICAR, nivel: NIVEL.AMBAR, pendiente: tarea.pendiente || 'Falta dato' } : v;
+  }
   if (r.tipo === 'vigente') return { ...base, estado: ESTADOS.AL_DIA, nivel: NIVEL.VERDE, vence: null, faltan: null };
   let fecha = r.fecha || null, por = fecha ? 'fecha' : null;
   if (r.km) {

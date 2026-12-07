@@ -9,7 +9,7 @@ export function pantallaTaller({ raiz, cliente, temaActual }) {
   raiz.innerHTML = `<div class="cieloG"><canvas></canvas><div class="velo"></div></div><div class="tit" id="titT"></div><div class="cuerpoG" id="cuerpoT"></div>`;
   const nombre = k => (D.tareas.find(t => t.clave === k) || { titulo: k }).titulo;
   const color = n => ({ rojo: T.estados.alerta, ambar: T.estados.falta, verde: T.estados.ok }[n]);
-  const cuando = v => !v ? '' : v.estado === 'a-verificar' ? 'sin dato' : !v.vence ? 'al día' : v.vence.por === 'km' || v.faltan.dias > 400 ? `${num(Math.max(0, v.faltan.km || 0), 0)} km` : `${v.faltan.dias} días`;
+  const cuando = v => !v ? '' : v.estado === 'a-verificar' && !v.vence ? 'sin dato' : !v.vence ? 'al día' : v.vence.por === 'km' || v.faltan.dias > 400 ? `${num(Math.max(0, v.faltan.km || 0), 0)} km` : `${v.faltan.dias} días`;
 
   /** Alta de una visita: fecha, km, taller, trabajos, importe y ticket (foto o PDF). */
   function abrirAlta(trabajo) {
@@ -67,13 +67,15 @@ export function pantallaTaller({ raiz, cliente, temaActual }) {
     if (nuevo !== T) { T = nuevo; requestAnimationFrame(() => pintarFondo(raiz.querySelector('.cieloG canvas'), T)); }
     const [t, p] = await Promise.all([cliente.taller(), cliente.panel()]);
     D = { ...t, hoy: p.hoy };
-    const v = D.vehiculo, r = D.resumen, V = T.voz;
+    const v = D.vehiculo, r = D.resumen, K = D.kilometraje, V = T.voz;
     raiz.querySelector('#titT').innerHTML = `<b>${V.taller}</b><span>${esc([v.etiqueta, `${v.marca} ${v.modelo}`.trim()].filter(Boolean).join(' · '))}</span>`;
     raiz.querySelector('#cuerpoT').innerHTML = `
       <div class="resumenT"><div><strong>${r.visitas}</strong><span>${r.visitas === 1 ? 'visita' : 'visitas'}</span></div><div><strong>${eur(r.total, 0)}</strong><span>en taller</span></div><div><strong>${r.ultima ? `${partes(r.ultima)[2]} ${MES[partes(r.ultima)[1] - 1]}` : '—'}</strong><span>última</span></div>
         <button class="boton pri" id="nuevaV">${icono('taller')}Nueva visita</button></div>
       <div class="grupo"><span class="lbl">Mantenimiento</span><span>${km(D.odometro.km)}</span></div>
-      <div class="marco proxT">${D.tareas.map(x => { const ve = x.vencimiento; return `<button class="fila" data-hacer="${x.clave}" style="--c:${color(ve.nivel)}"><span class="dot"></span><div><h4>${esc(x.titulo)}</h4><p>${esc(ve.detalle)}</p></div><span class="val">${cuando(ve)}${ve.ejemplo ? '<small>ejemplo</small>' : ve.fuente && ve.fuente.tipo === 'orientativo' ? '<small>orientativo</small>' : ''}</span></button>`; }).join('')}</div>
+      <div class="marco proxT">${D.tareas.map(x => { const ve = x.vencimiento; return `<button class="fila" data-hacer="${x.clave}" style="--c:${color(ve.nivel)}"><span class="dot"></span><div><h4>${esc(x.titulo)}</h4><p>${esc(ve.detalle)}</p></div><span class="val">${cuando(ve)}${ve.ejemplo ? '<small>ejemplo</small>' : ve.fuente && ve.fuente.tipo === 'orientativo' ? '<small>orientativo</small>' : ve.estado === 'a-verificar' && ve.vence ? '<small>sin verificar</small>' : ''}</span></button>`; }).join('')}</div>
+      ${K.lecturas.length ? `<div class="grupo"><span class="lbl">Kilometraje</span><span>${esc(K.lecturas[0].fuente)} · ${num(K.kmDia, 1)} km/día</span></div>
+      <div class="marco kmT">${[...K.lecturas].reverse().map(l => `<div class="lecturaT${l.resultado === 'desfavorable' ? ' mal' : ''}"><span>${dma(l.fecha)}</span><b>${km(l.km)}</b><small>${esc(l.resultado)}</small></div>`).join('')}</div>` : ''}
       <div class="grupo"><span class="lbl">Historial</span><span>${r.visitas ? 'la más reciente primero' : ''}</span></div>
       ${D.visitas.length ? D.visitas.map(x => { const [a, m, d] = partes(x.fecha); return `<button class="visitaT" data-visita="${x.id}"><div class="fechaT"><b>${d}</b><span>${MES[m - 1]} ${a}</span></div><div class="cuerpoV"><h4>${esc(x.taller || 'Taller')}</h4><p>${x.trabajos.map(k => `<i>${esc(nombre(k))}</i>`).join('')}${x.otros ? `<i>${esc(x.otros)}</i>` : ''}</p><small>${x.km ? km(x.km) : 'sin km'}</small></div><div class="impV"><b>${x.importe != null ? eur(x.importe) : '—'}</b>${x.archivos.length ? `<span class="chip ok">${icono('clip')}ticket</span>` : '<span class="chip linea">sin ticket</span>'}</div></button>`; }).join('')
         : `<button class="doc falta" data-primera><i class="ico">${icono('taller')}</i><div><h4>Sin visitas todavía</h4><p>Anota la primera con su ticket</p></div><span class="chip linea">Anotar</span></button>`}`;

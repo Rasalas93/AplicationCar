@@ -1,5 +1,5 @@
 {
- "$comentario": "Primer vehículo de la app. Datos del coche: informe DGT (10/11/2026) y ficha técnica. Gastos con ejemplo=true son de ejemplo. Sin titular, bastidor, domicilio ni póliza.",
+ "$comentario": "Primer vehículo de la app. Datos del coche: informe DGT (10/11/2026), tarjeta ITV y ficha técnica; km reales de las ITV. Gastos con ejemplo=true son de ejemplo. Sin titular, bastidor, domicilio ni póliza.",
  "version": 1,
  "hoyDatos": "2026-11-11",
  "vehiculos": [
@@ -24,20 +24,76 @@
     "co2": 139,
     "etiqueta": "C"
    },
-   "neumaticos": "205/55 R16 91V",
+   "neumaticos": "205/55 R16 91V · 215/50 R17 91V",
    "pintura": {
     "nombre": "Rojo Candy",
     "color": "#8E0A14",
     "confirmado": false,
     "fuente": "Supuesto: ninguna referencia muestra el color real"
    },
-   "odometro": {
-    "km": 165360,
-    "fecha": "2026-11-02",
-    "fuente": "DGT · ITV 02/11/2026"
-   },
-   "kmDia": 14.6,
-   "kmDiaFuente": "5.004 km en 342 días (ITV 25/11/2025 → 02/11/2026)",
+   "inspecciones": [
+    {
+     "fecha": "2015-06-05",
+     "km": 64468,
+     "resultado": "favorable",
+     "fuente": "Tarjeta ITV"
+    },
+    {
+     "fecha": "2017-06-13",
+     "km": 90167,
+     "resultado": "favorable",
+     "fuente": "Tarjeta ITV"
+    },
+    {
+     "fecha": "2019-06-10",
+     "km": 111547,
+     "resultado": "favorable",
+     "fuente": "Tarjeta ITV"
+    },
+    {
+     "fecha": "2021-07-07",
+     "km": 127740,
+     "resultado": "favorable",
+     "fuente": "Tarjeta ITV"
+    },
+    {
+     "fecha": "2022-06-09",
+     "km": 134193,
+     "resultado": "favorable",
+     "fuente": "Tarjeta ITV"
+    },
+    {
+     "fecha": "2023-07-25",
+     "km": 143411,
+     "resultado": "favorable",
+     "fuente": "Tarjeta ITV"
+    },
+    {
+     "fecha": "2024-09-23",
+     "km": 150415,
+     "resultado": "favorable",
+     "fuente": "Tarjeta ITV"
+    },
+    {
+     "fecha": "2025-11-25",
+     "km": 160348,
+     "resultado": "desfavorable",
+     "fuente": "Tarjeta ITV"
+    },
+    {
+     "fecha": "2025-11-25",
+     "km": 160356,
+     "resultado": "favorable",
+     "fuente": "Tarjeta ITV",
+     "nota": "La foto de la tarjeta se transcribió como 160.358; el informe DGT da 160.356"
+    },
+    {
+     "fecha": "2026-11-02",
+     "km": 165360,
+     "resultado": "favorable",
+     "fuente": "Tarjeta ITV"
+    }
+   ],
    "consumo": {
     "l100": 7.5,
     "ultimo": 7.1,
@@ -75,19 +131,26 @@
      "clave": "correa",
      "titulo": "Correa de distribución",
      "zona": "distribucion",
-     "detalle": "A 123.000 km, según concesionario",
-     "regla": {
-      "tipo": "sin-dato"
+     "detalle": "Cambiada hacia 01/2024 a unos 146.300 km (estimado)",
+     "ultima": {
+      "fecha": "2024-01-01",
+      "km": 146300,
+      "estimado": true,
+      "razon": "La pegatina de la correa se lee «14x.x06»; cae entre las ITV de 25/07/2023 (143.411 km) y 23/09/2024 (150.415 km)"
      },
-     "pendiente": "Justificante pendiente",
+     "regla": {
+      "tipo": "desde-ultima"
+     },
+     "pendiente": "Intervalo de Ford sin verificar",
      "fuente": {
-      "tipo": "verbal",
-      "quien": "concesionario"
+      "tipo": "estimado",
+      "cita": "Pegatina de la correa «14x.x06» y tarjeta ITV (ITV 25/07/2023 y 23/09/2024)"
      },
      "intervalo": {
       "meses": 120,
       "km": 150000,
-      "cita": "Orientativo RACE [M5]: 150.000 km o 10 años; manda el libro de servicio"
+      "verificado": false,
+      "cita": "Orientativo RACE [M5]: 150.000 km o 10 años. Intervalo oficial de Ford para el motor JQDB sin verificar: falta el libro de servicio o Ford ETIS"
      }
     },
     {
@@ -527,7 +590,7 @@
        {
         "id": "correa",
         "nombre": "Factura de la correa",
-        "meta": "123.000 km, de palabra",
+        "meta": "Unos 146.300 km (01/2024), estimado por la pegatina",
         "falta": true,
         "llenaVisita": "correa"
        },
@@ -653,20 +716,29 @@
       },
       {
        "clave": "neumaticos",
-       "etiqueta": "Neumáticos",
-       "valor": "205/55 R16 91V",
+       "etiqueta": "Neumáticos homologados",
+       "valor": "205/55 R16 91V · 215/50 R17 91V",
+       "fuente": {
+        "tipo": "documento",
+        "cita": "Ficha técnica 24/05/2011 · los montados, por confirmar"
+       }
+      },
+      {
+       "clave": "alternativos",
+       "etiqueta": "Medidas alternativas",
+       "valor": "215/55 R16 93V",
        "fuente": {
         "tipo": "documento",
         "cita": "Ficha técnica 24/05/2011"
        }
       },
       {
-       "clave": "alternativos",
-       "etiqueta": "Medidas alternativas",
-       "valor": "215/50 R17 91V · 215/55 R16 93V",
+       "clave": "reforma",
+       "etiqueta": "Reforma",
+       "valor": "Muelles Eibach · altura 1.445 mm",
        "fuente": {
         "tipo": "documento",
-        "cita": "Ficha técnica 24/05/2011"
+        "cita": "Ficha técnica: reforma autorizada en la ITV"
        }
       },
       {
@@ -699,10 +771,10 @@
       {
        "clave": "correa",
        "etiqueta": "Correa de distribución",
-       "valor": "Cambiada a 123.000 km",
+       "valor": "Cambiada hacia 01/2024 a unos 146.300 km",
        "fuente": {
-        "tipo": "verbal",
-        "cita": "Concesionario, de palabra"
+        "tipo": "estimado",
+        "cita": "Pegatina «14x.x06» entre las ITV de 25/07/2023 y 23/09/2024"
        }
       }
      ]

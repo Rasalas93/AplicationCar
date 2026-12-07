@@ -10,7 +10,7 @@ const BASE = import.meta.env.BASE_URL;
 
 /** Vista-modelo: del panel del API a filas y zonas listas para pintar (sin colores). */
 export function vistaInicio(p) {
-  const dato = v => v.estado === 'a-verificar' ? 'falta dato' : !v.vence ? 'vigente' : v.vence.por === 'km' || (v.faltan.km != null && v.faltan.dias > 45) ? `${num(v.faltan.km, 0)} km · ${MES[partes(v.vence.fecha)[1] - 1]}` : `${v.faltan.dias} días`;
+  const dato = v => v.estado === 'a-verificar' ? (v.vence ? 'sin verificar' : 'falta dato') : !v.vence ? 'vigente' : v.vence.por === 'km' || (v.faltan.km != null && v.faltan.dias > 45) ? `${num(v.faltan.km, 0)} km · ${MES[partes(v.vence.fecha)[1] - 1]}` : `${v.faltan.dias} días`;
   const filas = p.vencimientos.map(v => ({ ...v, valor: v.estado === 'a-verificar' ? null : !v.vence ? 'Vigente' : v.vence.km && v.vence.por === 'fecha' && v.faltan.dias > 30 ? `${num(v.faltan.km, 0)} km` : `${v.faltan.dias} días`, sub: v.vence && v.vence.km && v.vence.por === 'fecha' && v.faltan.dias > 30 ? `o ${MES[partes(v.vence.fecha)[1] - 1]}` : '', dato: dato(v) }));
   const zonas = p.zonas.map(z => { const v = filas.find(f => f.clave === z.claves.find(c => filas.find(f => f.clave === c && f.nivel === z.nivel))) || filas.find(f => f.clave === z.claves[0]); return { zona: z.zona, nivel: z.nivel, titulo: v.titulo.replace(/ y filtros| de distribución| 2027/g, ''), dato: v.dato, clave: v.clave }; });
   const conFecha = filas.filter(f => f.vence && f.vence.fecha);
@@ -67,7 +67,7 @@ export function pantallaInicio({ raiz, cliente, temaActual, ir, abrirAspecto, ab
     const f = vm.filas.find(x => x.clave === clave);
     tocar(desdeZona ? f.nivel : 'toque');
     const T = temaActual(), color = { rojo: T.estados.alerta, ambar: T.estados.falta, verde: T.estados.ok }[f.nivel];
-    const cifra = f.estado === 'a-verificar' ? `<strong>?</strong><span>${esc(f.pendiente)}<br>Adjunta el documento para quitar el aviso</span>`
+    const cifra = f.estado === 'a-verificar' ? `<strong>?</strong><span>${esc(f.pendiente)}<br>${f.vence ? `Orientativo: ${larga(f.vence.fecha)}${f.vence.km ? ` o ${km(f.vence.km)}` : ''}` : 'Adjunta el documento para quitar el aviso'}</span>`
       : !f.vence ? `<strong>OK</strong><span>${esc(f.detalle)}</span>`
       : `<strong>${f.faltan.dias}</strong><span>días · ${f.vence.por === 'km' ? 'por km' : 'por fecha'}<br>${larga(f.vence.fecha)}${f.vence.km ? ` o ${km(f.vence.km)}` : ''}</span>`;
     const fuente = f.fuente ? `${esc(f.fuente.cita || f.fuente.quien || f.fuente.tipo)}${f.fuente.url ? ` · <a href="${f.fuente.url}" target="_blank" rel="noopener">BOE</a>` : ''}` : '—';
