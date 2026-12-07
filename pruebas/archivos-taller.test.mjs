@@ -44,18 +44,18 @@ test('taller: una visita de aceite mueve su vencimiento, pone verde la zona y en
   const { api } = montar(); let avisos = 0;
   api.alCambiar(() => avisos++);
   assert.equal(zona((await pide(api, '/vehiculos/focus/panel')).cuerpo, 'motor').nivel, 'rojo');
-  const r = await pide(api, '/vehiculos/focus/taller', 'POST', { fecha: HOY, km: 165500, taller: 'Taller de ejemplo', trabajos: ['aceite'], importe: 129.9, archivo: blob('image/jpeg', 900, 'ticket.jpg') });
+  const r = await pide(api, '/vehiculos/focus/taller', 'POST', { fecha: HOY, km: 166000, taller: 'Taller de ejemplo', trabajos: ['aceite'], importe: 129.9, archivo: blob('image/jpeg', 900, 'ticket.jpg') });
   assert.equal(r.estado, 201);
   assert.deepEqual(r.cuerpo.actualizadas, ['aceite']);
   const p = (await pide(api, '/vehiculos/focus/panel')).cuerpo, aceite = p.vencimientos.find(v => v.clave === 'aceite');
-  assert.deepEqual([aceite.vence.fecha, aceite.vence.km, aceite.nivel, aceite.ejemplo, aceite.fuente.tipo], ['2027-11-11', 185500, 'verde', false, 'documento']);
+  assert.deepEqual([aceite.vence.fecha, aceite.vence.km, aceite.nivel, aceite.ejemplo, aceite.fuente.tipo], ['2027-11-11', 186000, 'verde', false, 'documento']);
   assert.equal(zona(p, 'motor').nivel, 'verde');
   assert.deepEqual(p.cuenta, { rojo: 1, ambar: 1, verde: 3 });
-  assert.equal(p.vehiculo.odometro.km, 165500);
+  assert.equal(p.vehiculo.odometro.km, 166000);
   assert.equal(p.gastosMes.gastado, 188.75);
   const g = (await pide(api, '/vehiculos/focus/gastos/resumen')).cuerpo;
   assert.ok(g.gastos.some(x => x.categoria === 'mantenimiento' && x.importe === 129.9 && x.fuente === 'taller'));
-  assert.deepEqual([g.programados.find(x => x.id === 'aceite-2027').fecha, g.programados.find(x => x.id === 'aceite-2027').km], ['2027-11-11', 185500]);
+  assert.deepEqual([g.programados.find(x => x.id === 'aceite-2027').fecha, g.programados.find(x => x.id === 'aceite-2027').km], ['2027-11-11', 186000]);
   const t = (await pide(api, '/vehiculos/focus/taller')).cuerpo;
   assert.deepEqual([t.resumen.visitas, t.resumen.total, t.visitas[0].archivos.length], [1, 129.9, 1]);
   assert.equal(avisos, 1);
@@ -81,7 +81,7 @@ test('taller: sin trabajos o con un trabajo que el vehículo no tiene, no se gua
 
 test('migración v1 → v2: gastos y documentos del móvil siguen ahí, sin duplicar', async () => {
   const repo = repositorioLocal('t:', null), archivos = almacenArchivos('t', null);
-  repo.guardar('focus:gastos', [{ fecha: '2026-11-10', importe: 30, categoria: 'combustible', concepto: 'Gasolina 95', km: 165420, fuente: 'manual', recurrente: null }]);
+  repo.guardar('focus:gastos', [{ fecha: '2026-11-10', importe: 30, categoria: 'combustible', concepto: 'Gasolina 95', km: 165900, fuente: 'manual', recurrente: null }]);
   repo.guardar('focus:documentos', { seguro: { tipo: 'pdf', meta: '10/11/2026 · guardado en el móvil' } });
   await archivos.guardar('focus:seguro', blob('application/pdf', 5000, 'poliza.pdf'));
   const { api } = montar(repo, archivos);
@@ -92,7 +92,7 @@ test('migración v1 → v2: gastos y documentos del móvil siguen ahí, sin dupl
   assert.deepEqual([s.falta, s.tipo, s.meta, d.resumen.faltan], [false, 'pdf', '10/11/2026 · guardado en el móvil', 5]);
   assert.equal((await pide(api, `/vehiculos/focus/archivos/${s.archivos[0]}`)).cuerpo.blob.size, 5000);
   const p = (await pide(api, '/vehiculos/focus/panel')).cuerpo;
-  assert.deepEqual([p.vehiculo.odometro.km, p.gastosMes.gastado], [165420, 88.85]);
+  assert.deepEqual([p.vehiculo.odometro.km, p.gastosMes.gastado], [165900, 88.85]);
   assert.equal((await pide(api, '/vehiculos')).cuerpo.activo, 'focus');
 });
 

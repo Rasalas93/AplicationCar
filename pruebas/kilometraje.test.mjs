@@ -1,4 +1,4 @@
-/* Pruebas de los datos reales del Focus: histórico de ITV, km/día derivado, próxima correa y ficha. */
+/* Pruebas de los datos reales del Focus: histórico de ITV y lectura del propietario, km/día derivado, próxima correa y ficha. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,7 +13,7 @@ const HOY = '2026-11-11', FOCUS = conKilometraje(semilla.vehiculos[0]);
 const api = () => crearApi({ semilla, repo: repositorioLocal('t:', null), archivos: almacenArchivos('t', null), hoy: () => HOY });
 
 test('histórico de ITV: 10 inspecciones de la tarjeta ITV, dos el 25/11/2025', () => {
-  const l = FOCUS.inspecciones;
+  const l = FOCUS.inspecciones.filter(x => x.resultado);
   assert.deepEqual(l.map(x => [x.fecha, x.km, x.resultado]), [
     ['2015-06-05', 64468, 'favorable'], ['2017-06-13', 90167, 'favorable'], ['2019-06-10', 111547, 'favorable'],
     ['2021-07-07', 127740, 'favorable'], ['2022-06-09', 134193, 'favorable'], ['2023-07-25', 143411, 'favorable'],
@@ -22,10 +22,12 @@ test('histórico de ITV: 10 inspecciones de la tarjeta ITV, dos el 25/11/2025', 
   assert.ok(l.every(x => x.fuente === 'Tarjeta ITV'));
 });
 
-test('odómetro y km/día salen de la última ITV, no de cifras fijas', () => {
-  assert.deepEqual(FOCUS.odometro, { km: 165360, fecha: '2026-11-02', fuente: 'ITV 02/11/2026' });
-  assert.equal(FOCUS.kmDia, 14.6);
-  assert.equal(FOCUS.kmDiaFuente, '5.004 km en 342 días (ITV 25/11/2025 → 02/11/2026)');
+test('odómetro y km/día salen de la última lectura: la del propietario del 07/12/2026, no la ITV', () => {
+  const u = FOCUS.inspecciones.at(-1);
+  assert.deepEqual([u.fecha, u.km, u.fuente, u.resultado], ['2026-12-07', 165786, 'Lectura del propietario (PincheOrcaAsesina)', undefined]);
+  assert.deepEqual(FOCUS.odometro, { km: 165786, fecha: '2026-12-07', fuente: 'Lectura 07/12/2026' });
+  assert.equal(FOCUS.kmDia, 12.2);
+  assert.equal(FOCUS.kmDiaFuente, '426 km en 35 días (ITV 02/11/2026 → lectura 07/12/2026)');
   assert.ok(!('odometro' in semilla.vehiculos[0]) && !('kmDia' in semilla.vehiculos[0]));
 });
 
@@ -41,7 +43,7 @@ test('correa: cambiada ~01/2024 a ~146.300 km (estimado); próxima 01/2034 o 296
   const t = FOCUS.tareas.find(x => x.clave === 'correa');
   assert.deepEqual([t.ultima.fecha, t.ultima.km, t.ultima.estimado, t.fuente.tipo, t.intervalo.verificado], ['2024-01-01', 146300, true, 'estimado', false]);
   const c = proximosVencimientos(FOCUS, HOY).vencimientos.find(x => x.clave === 'correa');
-  assert.deepEqual([c.vence.fecha, c.vence.km, c.faltan.km, c.estado, c.nivel], ['2034-01-01', 296300, 130940, 'a-verificar', 'ambar']);
+  assert.deepEqual([c.vence.fecha, c.vence.km, c.faltan.km, c.estado, c.nivel], ['2034-01-01', 296300, 130514, 'a-verificar', 'ambar']);
   assert.doesNotMatch(JSON.stringify(semilla), /123\.000|123000/);
 });
 
@@ -63,7 +65,7 @@ test('ficha: reforma Eibach a 1.445 mm y las dos medidas homologadas, sin elegir
 
 test('API: Taller trae el histórico de km y la próxima ITV sigue en 25/11/2027', async () => {
   const a = api(), t = (await a.despachar({ ruta: '/vehiculos/focus/taller' })).cuerpo;
-  assert.deepEqual([t.kilometraje.lecturas.length, t.kilometraje.kmDia, t.odometro.km], [10, 14.6, 165360]);
+  assert.deepEqual([t.kilometraje.lecturas.length, t.kilometraje.kmDia, t.odometro.km], [11, 12.2, 165786]);
   const p = (await a.despachar({ ruta: '/vehiculos/focus/panel' })).cuerpo;
   assert.equal(p.vencimientos.find(v => v.clave === 'itv').vence.fecha, '2027-11-25');
 });

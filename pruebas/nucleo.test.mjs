@@ -65,11 +65,11 @@ test('API: panel en una llamada con zonas, gastos del mes y testigo de documento
 test('API: guardar un gasto lo suma al mes, avisa «cambio» y mueve el odómetro', async () => {
   const a = api(); let avisos = 0;
   a.alCambiar(() => avisos++);
-  const r = await a.despachar({ metodo: 'POST', ruta: '/vehiculos/focus/gastos', cuerpo: { importe: 30, categoria: 'combustible', concepto: 'Gasolina 95', litros: 17.87, km: 165500 } });
+  const r = await a.despachar({ metodo: 'POST', ruta: '/vehiculos/focus/gastos', cuerpo: { importe: 30, categoria: 'combustible', concepto: 'Gasolina 95', litros: 17.87, km: 166000 } });
   assert.equal(r.estado, 201);
   const p = (await a.despachar({ ruta: '/vehiculos/focus/panel' })).cuerpo;
   assert.equal(p.gastosMes.gastado, 88.85);
-  assert.equal(p.vehiculo.odometro.km, 165500);
+  assert.equal(p.vehiculo.odometro.km, 166000);
   assert.equal(avisos, 1);
 });
 
