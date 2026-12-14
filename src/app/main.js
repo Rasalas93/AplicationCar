@@ -9,7 +9,7 @@ import { crearApi } from '../nucleo/api.js';
 import { repositorioLocal, almacenArchivos } from '../nucleo/almacen.js';
 import { hoyLocal } from '../nucleo/fechas.js';
 import { clienteLocal } from './cliente.js';
-import { tema, aplicarTema, listaTemas, TEMA_POR_DEFECTO } from './skin/motor.js';
+import { tema, aplicarTema, listaTemas, temaInicial } from './skin/motor.js';
 import { reproductor } from './sonido/reproductor.js';
 import { usarSonido, tocar, abrirHoja, cerrarHoja, hojaAbierta, icono } from './ui.js';
 import { pantallaInicio } from './pantallas/inicio.js';
@@ -27,7 +27,7 @@ navigator.storage?.persist?.().catch(() => {});
 const sonido = reproductor();
 usarSonido(sonido);
 
-let idTema = q.get('tema') || localStorage.getItem('coche:tema') || TEMA_POR_DEFECTO, T = tema(idTema);
+let idTema = temaInicial(q.get('tema'), localStorage.getItem('coche:tema')), T = tema(idTema);
 const temaActual = () => T;
 function ponerTema(id) {
   idTema = id; T = tema(id); localStorage.setItem('coche:tema', id);

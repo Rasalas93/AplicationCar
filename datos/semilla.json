@@ -214,13 +214,15 @@
      "clave": "seguro",
      "titulo": "Seguro",
      "zona": "seguro",
-     "detalle": "Vigente · DGT, 10 nov 2026",
+     "detalle": "Renueva el 20 nov 2027 · 450 €/año",
      "regla": {
-      "tipo": "vigente"
+      "tipo": "fecha",
+      "fecha": "2027-11-20"
      },
+     "gasto": "seguro",
      "fuente": {
-      "tipo": "documento",
-      "cita": "Informe DGT 10/11/2026: vigente; renovación a confirmar"
+      "tipo": "dato",
+      "cita": "Brayan vía Leto II, 2026-12-14: póliza desde 20/11/2026, renovación 20/11/2027"
      }
     }
    ],
@@ -516,10 +518,14 @@
      "id": "seguro",
      "concepto": "Seguro",
      "categoria": "seguro",
-     "fecha": null,
-     "importe": null,
+     "fecha": "2027-11-20",
+     "desde": "2026-11-20",
+     "importe": {
+      "min": 450,
+      "max": 450
+     },
      "cadaMeses": 12,
-     "fuente": "DGT 10/11/2026: vigente; renovación y prima a confirmar"
+     "fuente": "Brayan vía Leto II, 2026-12-14: prima 450 €/año, póliza desde 20/11/2026"
     }
    ],
    "precioLitro": {

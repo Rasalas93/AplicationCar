@@ -39,7 +39,7 @@
       { id: 'ivtm-2027', concepto: 'IVTM', categoria: 'impuestos', fecha: '2027-01-01', importe: { min: 34.08, max: 68.16 }, cadaMeses: 12, fuente: 'Devengo 1 ene · 11,63 CVF: 34,08 € × coeficiente municipal de 1 a 2 (TRLRHL art. 95)' },
       { id: 'aceite-2027', concepto: 'Aceite y filtros', categoria: 'mantenimiento', fecha: '2027-01-15', km: 170000, importe: { min: 90, max: 150 }, ejemplo: true, fuente: 'Regla «fecha o km, lo que llegue antes»' },
       { id: 'itv-2027', concepto: 'ITV', categoria: 'itv', fecha: '2027-11-25', importe: { min: 45, max: 45 }, cadaMeses: 12, ejemplo: true, fuente: 'DGT 10/11/2026: antes del 25/11/2027' },
-      { id: 'seguro', concepto: 'Seguro', categoria: 'seguro', fecha: null, importe: null, cadaMeses: 12, fuente: 'DGT 10/11/2026: vigente; renovación y prima a confirmar' }
+      { id: 'seguro', concepto: 'Seguro', categoria: 'seguro', fecha: '2027-11-20', desde: '2026-11-20', importe: { min: 450, max: 450 }, cadaMeses: 12, fuente: 'Brayan vía Leto II, 2026-12-14: prima 450 €/año, póliza desde 20/11/2026' }
     ]
   };
 })(typeof window !== 'undefined' ? window : globalThis);
