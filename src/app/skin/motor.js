@@ -4,7 +4,12 @@ import './piezas.js';
 import './paisaje.js';
 
 const une = (b, t) => { const o = { ...b }; for (const k in t) o[k] = t[k] && typeof t[k] === 'object' && !Array.isArray(t[k]) && b[k] ? une(b[k], t[k]) : t[k]; return o; };
-export const TEMA_POR_DEFECTO = 'atardecer';
+export const TEMA_POR_DEFECTO = 'puente';
+
+/** Tema al arrancar: el de la URL, el elegido y guardado, o el de por defecto si nunca se eligió. */
+export function temaInicial(consulta, guardado) {
+  return consulta || guardado || TEMA_POR_DEFECTO;
+}
 
 /** Temas disponibles, en el orden de temas.js. */
 export function listaTemas() {

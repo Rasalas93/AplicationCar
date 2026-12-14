@@ -45,7 +45,7 @@ test('sin dato: ámbar con su pendiente; vigente sin fecha: verde', () => {
 test('Focus a 11/11/2026: 2 rojas, 1 ámbar, 2 verdes (como T1624), rojas primero', () => {
   const r = proximosVencimientos(FOCUS, HOY), zs = zonas(r.vencimientos);
   assert.deepEqual(cuenta(zs), { rojo: 2, ambar: 1, verde: 2 });
-  assert.deepEqual(r.vencimientos.map(v => v.clave), ['ivtm', 'aceite', 'correa', 'itv', 'seguro']);
+  assert.deepEqual(r.vencimientos.map(v => v.clave), ['ivtm', 'aceite', 'correa', 'seguro', 'itv']);
   assert.equal(r.vencimientos[0].faltan.dias, 51);
 });
 
@@ -86,6 +86,30 @@ test('API: adjuntar un documento lo quita del testigo', async () => {
   const d = (await a.despachar({ ruta: '/vehiculos/focus/documentos' })).cuerpo;
   assert.equal(d.resumen.faltan, 5);
   assert.equal(d.grupos[2].docs[0].tipo, 'pdf');
+});
+
+test('seguro del Focus: 450 €/año el 20/11/2027 en la previsión, y aviso antes de la renovación', async () => {
+  const fuente = 'Brayan vía Leto II, 2026-12-14';
+  const p = FOCUS.programados.find(x => x.id === 'seguro');
+  assert.deepEqual([p.desde, p.fecha, p.importe, p.cadaMeses], ['2026-11-20', '2027-11-20', { min: 450, max: 450 }, 12]);
+  assert.ok(p.fuente.startsWith(fuente));
+  const g = (await crearApi({ semilla, repo: repositorioLocal('t:', null), archivos: almacenArchivos('t', null), hoy: () => '2027-11-01' })
+    .despachar({ ruta: '/vehiculos/focus/gastos/resumen' })).cuerpo;
+  assert.deepEqual(g.prevision.eventos.filter(e => e.id === 'seguro').map(e => [e.fecha, e.min, e.max]), [['2027-11-20', 450, 450]]);
+  assert.ok(!g.prevision.sinFecha.some(e => e.id === 'seguro'));
+  assert.ok(!g.medias.fijos.sinImporte.includes('Seguro'));
+  assert.equal(g.medias.fijos.lineas.find(l => l.concepto === 'Seguro').alMes, 37.5);
+  const aviso = h => proximosVencimientos(FOCUS, h).vencimientos.find(v => v.clave === 'seguro');
+  assert.deepEqual([aviso('2027-08-19').nivel, aviso('2027-08-20').nivel, aviso('2027-11-19').estado], ['verde', 'rojo', 'proximo']);
+  assert.ok(aviso('2027-08-20').fuente.cita.startsWith(fuente));
+});
+
+test('skin: «Puente de mando» si nunca se eligió; la elección guardada manda', async () => {
+  globalThis.window ??= globalThis;
+  const { temaInicial, TEMA_POR_DEFECTO, tema } = await import('../src/app/skin/motor.js');
+  assert.equal(TEMA_POR_DEFECTO, 'puente');
+  assert.equal(tema(temaInicial(null, null)).nombre, 'Puente de mando');
+  assert.equal(temaInicial(null, 'atardecer'), 'atardecer');
 });
 
 test('la semilla no lleva datos personales', () => {
