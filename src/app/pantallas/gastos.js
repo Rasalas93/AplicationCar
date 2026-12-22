@@ -18,9 +18,10 @@ export function pantallaGastos({ raiz, cliente, temaActual }) {
     const dif = media > 0 ? (prev.central - media) / media * 100 : 0, mes = hoy.slice(0, 7);
     const fijos = R.gastos.filter(g => g.recurrente && g.fecha.startsWith(mes));
     const causa = fijos.length ? `este mes cae ${fijos.map(g => `${g.concepto} anual (${eur(g.importe)})`).join(', ')}` : 'sin gastos anuales este mes';
-    return `<div class="pista">
-      <div class="carril"><i class="rango" style="left:${x(prev.min)};width:calc(${x(prev.max)} - ${x(prev.min)})"></i><i class="hecho" style="width:${x(prev.gastado)}"></i><i class="media" style="left:${x(media)}"></i><i class="centro" style="left:${x(prev.central)}"></i></div>
-      <span class="et" style="left:0">día ${d} de ${diasMes}</span>${media > 0 ? `<span class="et m" style="left:${x(media)}">mes medio ${eur(media, 0)}</span>` : ''}<span class="et" style="right:0">${eur(tope, 0)}</span>
+    const izq = `día ${d} de ${diasMes}`, medio = media > 0 ? `mes medio ${eur(media, 0)}` : '', der = eur(tope, 0);
+    return `<div class="pista" style="--x:${x(media).replace('%', 'cqw')};--izq:${izq.length};--medio:${medio.length};--der:${der.length}">
+      <div class="carril"><i class="rango" style="left:${x(prev.min)};width:calc(${x(prev.max)} - ${x(prev.min)})"></i><i class="hecho" style="width:${x(prev.gastado)}"></i><i class="media"></i><i class="centro" style="left:${x(prev.central)}"></i></div>
+      <span class="et" style="left:0">${izq}</span>${medio ? `<span class="et m">${medio}</span>` : ''}<span class="et" style="right:0">${der}</span>
       ${conTexto && media > 0 ? `<p><b>${dif >= 0 ? '▲' : '▼'} ${num(Math.abs(dif), 0)} %</b> ${dif >= 0 ? 'sobre' : 'bajo'} tu mes medio · ${causa}</p>` : ''}</div>`;
   }
 
