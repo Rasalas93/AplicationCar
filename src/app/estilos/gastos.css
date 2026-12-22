@@ -15,7 +15,9 @@ body:not([data-escena=paisaje]) .veloG{background:linear-gradient(180deg,rgba(0,
 .cabG h1{font:700 25px/28px var(--fTitulo);letter-spacing:.01em;text-transform:var(--may);text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .cabG h1 small{font:500 12px var(--fTexto);color:var(--tinta);opacity:.78;margin-left:6px;letter-spacing:0;text-transform:none}
 .panelG{position:relative;z-index:3;padding:4px 12px 18px}
-.heroe{display:flex;justify-content:space-between;align-items:flex-end;height:80px;padding:0 4px;text-shadow:0 1px 8px rgba(0,0,0,.75)}
+.heroe{display:flex;justify-content:space-between;align-items:flex-end;column-gap:8px;min-height:80px;padding:0 4px;text-shadow:0 1px 8px rgba(0,0,0,.75)}
+/* Primero cede la columna del gastado; la previsión solo parte línea si aun así no cabe. */
+.heroe>div:first-child{flex-shrink:1000000}
 .heroe .rot{color:var(--tinta);opacity:.9}
 .gordo{display:block;font:800 48px/50px var(--fTitulo);letter-spacing:-.02em;background:linear-gradient(180deg,var(--odo1) 30%,var(--odo2) 75%,var(--odo3));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px var(--sombra));text-shadow:none}
 .gordo em{font:700 22px var(--fTitulo);font-style:normal;margin-left:4px}
@@ -38,11 +40,13 @@ body:not([data-escena=paisaje]) .veloG{background:linear-gradient(180deg,rgba(0,
 .pista p{position:absolute;left:0;right:0;top:38px;font:500 11px/14px var(--fTexto);color:var(--tinta);white-space:nowrap}
 .pista p b{color:var(--acento)}
 .tarj{margin-top:6px;padding:8px 12px 9px}
-.med{display:grid;grid-template-columns:auto auto 1fr;column-gap:11px;align-items:end;margin-top:4px}
+/* Si el desglose no cabe al lado de las medias, baja entero a su propia línea y su raya queda recortada. */
+.med{display:flex;flex-wrap:wrap;gap:4px 11px;align-items:flex-end;margin-top:4px;overflow:clip}
+.med>div+div{padding-right:11px}
 .med>div>strong{display:block;font:700 22px/26px var(--fTitulo);white-space:nowrap}
 .med>div>strong em{font:600 12px var(--fTitulo);font-style:normal;color:var(--tenue);margin-left:2px}
 .med>div>span{display:block;font:500 11px/13px var(--fTexto);color:var(--tenue)}
-.med ul{list-style:none;font:500 11px/14px var(--fTexto);border-left:1px solid var(--linea);padding-left:10px}
+.med ul{list-style:none;font:500 11px/14px var(--fTexto);border-left:1px solid var(--linea);padding-left:10px;margin-left:-11px;flex:1 0 auto}
 .med li{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .med li b{margin-left:auto;padding-left:4px;font:600 11px var(--fDato)}
 .med li.conf{color:var(--falta)}
