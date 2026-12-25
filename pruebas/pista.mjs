@@ -1,4 +1,4 @@
-/** Gastos: las etiquetas de la previsión y la cabecera no se pisan y el gasto medio no se sale de su tarjeta, en cada skin, a 360 y 412 px, con la media al principio, en medio y al final. */
+/** Gastos: las etiquetas de la previsión y la cabecera no se pisan, la frase del % se lee entera y el gasto medio no se sale de su tarjeta, en cada skin, a 360 y 412 px, con la media al principio, en medio y al final. */
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -8,9 +8,10 @@ import { chromium } from 'playwright-core';
 const CHROME = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
 const HOY = '2026-11-11';
 const CASOS = [
-  { nombre: 'principio', gasto: { fecha: HOY, importe: 9000 }, entre: [0, 10] },
-  { nombre: 'medio', gasto: { fecha: HOY, importe: 60 }, entre: [35, 65] },
-  { nombre: 'final', gasto: { fecha: '2026-10-20', importe: 9000 }, entre: [85, 100] }
+  { nombre: 'principio', gastos: [{ fecha: HOY, importe: 9000 }], entre: [0, 10] },
+  { nombre: 'medio', gastos: [{ fecha: HOY, importe: 60 }], entre: [35, 65] },
+  { nombre: 'final', gastos: [{ fecha: '2026-10-20', importe: 9000 }], entre: [85, 100] },
+  { nombre: 'principio, con varios anuales este mes', gastos: [{ fecha: HOY, importe: 9000 }, ...['Seguro', 'Impuesto de circulación'].map(concepto => ({ fecha: HOY, importe: 412.35, categoria: 'seguro', concepto, recurrente: { cadaMeses: 12 } }))], entre: [0, 10], frase: /\d\.\d{3} %.*Seguro anual.*circulación anual/ }
 ];
 let servidor, navegador, url;
 
@@ -30,6 +31,19 @@ const medir = () => [...document.querySelectorAll('.pista')].map(p => {
   const raya = caja(p.querySelector('.media').getBoundingClientRect());
   return { ancho: P.width, etiquetas, raya, x: raya.izq / P.width * 100 };
 });
+
+/** Frase del %: su texto y las líneas que se salen de la barra, pisan las etiquetas o tocan lo de debajo. */
+const medirFrase = () => {
+  const p = document.querySelector('.panelG .pista p'), pista = p.parentElement, P = pista.getBoundingClientRect();
+  const suelo = pista.nextElementSibling.getBoundingClientRect().top, techo = Math.max(...[...pista.querySelectorAll('.et')].map(e => e.getBoundingClientRect().bottom));
+  const r = document.createRange(); r.selectNodeContents(p);
+  const fallos = [...r.getClientRects()].flatMap(c => [
+    c.right > P.right + 0.5 && `la frase se corta ${(c.right - P.right).toFixed(1)} px`,
+    c.bottom > suelo && `la frase pisa lo de debajo ${(c.bottom - suelo).toFixed(1)} px`,
+    c.top < techo && `la frase pisa las etiquetas ${(techo - c.top).toFixed(1)} px`
+  ].filter(Boolean));
+  return { texto: p.textContent, fallos };
+};
 
 /** Cabecera y «Gasto medio»: textos de la izquierda que tocan la previsión y textos que pasan del margen derecho. */
 const medirPanel = () => {
@@ -60,11 +74,11 @@ describe('textos de Gastos', { concurrency: true }, () => {
     await pagina.route(/\.glb$/, r => r.abort());
     await pagina.goto(`${url}?hoy=${HOY}&limpio&sin-sw#gastos`);
     await pagina.waitForFunction('window.__app && window.__app.listo', null, { timeout: 30000 });
-    await pagina.evaluate(async g => {
+    await pagina.evaluate(async gastos => {
       const { cliente, pantallas } = window.__app;
-      await cliente.anotarGasto({ ...g, categoria: 'mantenimiento', concepto: 'Ejemplo' });
+      for (const g of gastos) await cliente.anotarGasto({ categoria: 'mantenimiento', concepto: 'Ejemplo', ...g });
       await pantallas.gastos.pintar(); pantallas.gastos.abrirPorque();
-    }, caso.gasto);
+    }, caso.gastos);
     const skins = await pagina.evaluate(() => Object.keys(window.TEMAS));
     assert.ok(skins.length >= 6, `skins ${skins.length}`);
     const fallos = [];
@@ -74,6 +88,9 @@ describe('textos de Gastos', { concurrency: true }, () => {
         await pagina.setViewportSize({ width: ancho, height: 915 });
         const pistas = await pagina.evaluate(medir);
         assert.equal(pistas.length, 2);
+        const frase = await pagina.evaluate(medirFrase);
+        if (caso.frase) assert.match(frase.texto, caso.frase);
+        fallos.push(...frase.fallos.map(f => `${skin} ${ancho} panel: ${f}`));
         fallos.push(...(await pagina.evaluate(medirPanel)).map(f => `${skin} ${ancho} panel: ${f}`));
         pistas.forEach((m, n) => {
           const donde = `${skin} ${ancho} ${n ? 'hoja' : 'panel'}`, [a, b, c] = m.etiquetas;
