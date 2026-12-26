@@ -11,7 +11,7 @@ const CASOS = [
   { nombre: 'principio', gastos: [{ fecha: HOY, importe: 9000 }], entre: [0, 10] },
   { nombre: 'medio', gastos: [{ fecha: HOY, importe: 60 }], entre: [35, 65] },
   { nombre: 'final', gastos: [{ fecha: '2026-10-20', importe: 9000 }], entre: [85, 100] },
-  { nombre: 'principio, con varios anuales este mes', gastos: [{ fecha: HOY, importe: 9000 }, ...['Seguro', 'Impuesto de circulación'].map(concepto => ({ fecha: HOY, importe: 412.35, categoria: 'seguro', concepto, recurrente: { cadaMeses: 12 } }))], entre: [0, 10], frase: /\d\.\d{3} %.*Seguro anual.*circulación anual/ }
+  { nombre: 'principio, con varios anuales este mes', gastos: [{ fecha: HOY, importe: 8175.3 }, ...['Seguro', 'Impuesto de circulación'].map(concepto => ({ fecha: HOY, importe: 412.35, categoria: 'seguro', concepto, recurrente: { cadaMeses: 12 } }))], entre: [0, 10], frase: /\d\.\d{3} %.*Seguro anual.*circulación anual/ }
 ];
 let servidor, navegador, url;
 
