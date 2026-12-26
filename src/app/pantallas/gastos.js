@@ -17,7 +17,7 @@ export function pantallaGastos({ raiz, cliente, temaActual }) {
     const [a, m, d] = partes(hoy), diasMes = new Date(Date.UTC(a, m, 0)).getUTCDate();
     const dif = media > 0 ? (prev.central - media) / media * 100 : 0, mes = hoy.slice(0, 7);
     const fijos = R.gastos.filter(g => g.recurrente && g.fecha.startsWith(mes));
-    const causa = fijos.length ? `este mes cae ${fijos.map(g => `${g.concepto} anual (${eur(g.importe)})`).join(', ')}` : 'sin gastos anuales este mes';
+    const causa = fijos.length ? `este mes cae ${fijos.map(g => `${esc(g.concepto)} anual (${eur(g.importe)})`).join(', ')}` : 'sin gastos anuales este mes';
     const izq = `día ${d} de ${diasMes}`, medio = media > 0 ? `mes medio ${eur(media, 0)}` : '', der = eur(tope, 0);
     return `<div class="pista" style="--x:${x(media).replace('%', 'cqw')};--izq:${izq.length};--medio:${medio.length};--der:${der.length}">
       <div class="carril"><i class="rango" style="left:${x(prev.min)};width:calc(${x(prev.max)} - ${x(prev.min)})"></i><i class="hecho" style="width:${x(prev.gastado)}"></i><i class="media"></i><i class="centro" style="left:${x(prev.central)}"></i></div>
@@ -58,7 +58,7 @@ export function pantallaGastos({ raiz, cliente, temaActual }) {
       <h1>${V.gastos}<small>${esc([R.vehiculo.modelo, R.vehiculo.version].filter(Boolean).join(' · '))}</small></h1>`;
     raiz.querySelector('#panelG').innerHTML = `
       <div class="heroe">
-        <div><span class="rot">${V.gastado} · ${MESL[NMES - 1]}</span> ${R.gastos.some(g => g.ejemplo) ? '<span class="ej">ejemplo</span>' : ''}<span class="gordo">${num(prev.gastado)}<em>€</em></span></div>
+        <div><span class="rot">${V.gastado} · ${MESL[NMES - 1]}</span> ${R.gastos.some(g => g.ejemplo) ? '<span class="ej">ejemplo</span>' : ''}<span class="gordo" style="--n:${num(prev.gastado).length}">${num(prev.gastado)}<em>€</em></span></div>
         <div class="prev"><span class="rot">${V.prevision} de ${MES[NMES - 1]}</span><strong>${num(prev.central, 0)}<em>€</em></strong><span>entre ${num(prev.min, 0)} y ${num(prev.max, 0)} €</span><a class="pq" id="btnPorque">${V.porque} ›</a></div>
       </div>
       ${pista(prev, m.total.mes, true, tope, hoy)}
@@ -140,7 +140,7 @@ export function pantallaGastos({ raiz, cliente, temaActual }) {
       ${pista(p, m.total.mes, false, tope, hoy)}
       <div class="paso"><i>1</i><h3>Ya gastado<small>1–${NDIA} ${MES[NMES - 1]}</small></h3><b>${eur(p.gastado)}</b><p>${R.porCategoria.map(c => `${NOMBRE[c.categoria]} <b>${num(c.importe)}</b>`).join(' · ')}</p></div>
       <div class="paso"><i>2</i><h3>Uso que queda<small>${v.diasRestantes} días × ${eur(v.ritmoDia)}/día</small></h3><b>${eur(v.central)}</b><p>Ritmo de tus últimas ${v.semanas} semanas en combustible, peajes, aparcamiento y otros. Rango <b>${num(v.min, 0)}–${num(v.max, 0)} €</b> (semanas del 25 % más flojo y más fuerte).</p></div>
-      <div class="paso"><i>3</i><h3>Programado<small>hasta el ${diasMes} ${MES[NMES - 1]}</small></h3><b>${eur(p.eventos.reduce((s, e) => s + (e.min + e.max) / 2, 0))}</b><p>${p.eventos.length ? p.eventos.map(ev).join(' · ') : 'Nada vence en lo que queda de mes.'}${fijosMes.length ? ` ${fijosMes.map(g => g.concepto).join(', ')} ya pagado el ${corta(fijosMes[0].fecha)} (está en «gastado»).` : ''}</p></div>
+      <div class="paso"><i>3</i><h3>Programado<small>hasta el ${diasMes} ${MES[NMES - 1]}</small></h3><b>${eur(p.eventos.reduce((s, e) => s + (e.min + e.max) / 2, 0))}</b><p>${p.eventos.length ? p.eventos.map(ev).join(' · ') : 'Nada vence en lo que queda de mes.'}${fijosMes.length ? ` ${fijosMes.map(g => esc(g.concepto)).join(', ')} ya pagado el ${corta(fijosMes[0].fecha)} (está en «gastado»).` : ''}</p></div>
       <div class="suma"><span>= ${V.prevision} de ${MESL[NMES - 1]}</span><b>${eur(p.central)}</b></div>
       ${p.sinFecha.length ? `<div class="fuera"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v5M12 17.500v.5"/></svg><span><b>Fuera de la cuenta · ${p.sinFecha.map(s => esc(s.concepto)).join(', ')}:</b> fecha de renovación y prima <b>a confirmar</b>. Al anotarlas entran aquí solas.</span></div>` : ''}
       <div class="viene">${R.siguientes.map(futuro).join('')}</div>
