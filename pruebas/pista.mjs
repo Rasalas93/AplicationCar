@@ -8,10 +8,10 @@ import { chromium } from 'playwright-core';
 const CHROME = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
 const HOY = '2026-11-11';
 const CASOS = [
-  { nombre: 'principio', gastos: [{ fecha: HOY, importe: 9000 }], entre: [0, 10] },
+  { nombre: 'principio', gastos: [{ fecha: HOY, importe: 98000 }], entre: [0, 10] },
   { nombre: 'medio', gastos: [{ fecha: HOY, importe: 60 }], entre: [35, 65] },
   { nombre: 'final', gastos: [{ fecha: '2026-10-20', importe: 9000 }], entre: [85, 100] },
-  { nombre: 'principio, con varios anuales este mes', gastos: [{ fecha: HOY, importe: 8175.3 }, ...['Seguro', 'Impuesto de circulación'].map(concepto => ({ fecha: HOY, importe: 412.35, categoria: 'seguro', concepto, recurrente: { cadaMeses: 12 } }))], entre: [0, 10], frase: /\d\.\d{3} %.*Seguro anual.*circulación anual/ }
+  { nombre: 'principio, con varios anuales este mes', gastos: [{ fecha: HOY, importe: 9000 }, ...['Seguro', 'Impuesto de circulación'].map(concepto => ({ fecha: HOY, importe: 412.35, categoria: 'seguro', concepto, recurrente: { cadaMeses: 12 } }))], entre: [0, 10], frase: /\d\.\d{3} %.*Seguro anual.*circulación anual/ }
 ];
 let servidor, navegador, url;
 
@@ -69,6 +69,20 @@ const medirPanel = () => {
 };
 
 describe('textos de Gastos', { concurrency: true }, () => {
+  test('un nombre con < o & se lee tal cual', async () => {
+    const nombre = 'Seguro <b>coche</b> & moto';
+    const pagina = await (await navegador.newContext({ viewport: { width: 360, height: 915 } })).newPage();
+    await pagina.route(/\.glb$/, r => r.abort());
+    await pagina.goto(`${url}?hoy=${HOY}&limpio&sin-sw#gastos`);
+    await pagina.waitForFunction('window.__app && window.__app.listo', null, { timeout: 30000 });
+    const textos = await pagina.evaluate(async g => {
+      const { cliente, pantallas } = window.__app;
+      await cliente.anotarGasto(g); await pantallas.gastos.pintar(); pantallas.gastos.abrirPorque();
+      return ['.panelG .pista p', '.panelG .ult', '.hPorque'].map(q => document.querySelector(q).textContent);
+    }, { fecha: HOY, importe: 300, categoria: 'seguro', concepto: nombre, recurrente: { cadaMeses: 12 } });
+    assert.deepEqual(textos.map(t => t.includes(nombre)), [true, true, true], 'frase del %, últimos gastos y «Por qué»');
+  });
+
   for (const caso of CASOS) test(`media al ${caso.nombre}`, async () => {
     const pagina = await (await navegador.newContext({ viewport: { width: 412, height: 915 } })).newPage();
     await pagina.route(/\.glb$/, r => r.abort());
@@ -79,7 +93,10 @@ describe('textos de Gastos', { concurrency: true }, () => {
       for (const g of gastos) await cliente.anotarGasto({ categoria: 'mantenimiento', concepto: 'Ejemplo', ...g });
       await pantallas.gastos.pintar(); pantallas.gastos.abrirPorque();
     }, caso.gastos);
-    const skins = await pagina.evaluate(() => Object.keys(window.TEMAS));
+    const skins = await pagina.evaluate(() => {
+      for (const t of [window.TEMA_BASE, ...Object.values(window.TEMAS)]) if (t.fuentes?.titulo) t.fuentes.titulo = t.fuentes.titulo.replace('"Inter Display",', ''); // la app no incluye esa fuente
+      return Object.keys(window.TEMAS);
+    });
     assert.ok(skins.length >= 6, `skins ${skins.length}`);
     const fallos = [];
     for (const skin of skins) {

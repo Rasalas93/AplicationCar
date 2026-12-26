@@ -15,11 +15,12 @@ body:not([data-escena=paisaje]) .veloG{background:linear-gradient(180deg,rgba(0,
 .cabG h1{font:700 25px/28px var(--fTitulo);letter-spacing:.01em;text-transform:var(--may);text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .cabG h1 small{font:500 12px var(--fTexto);color:var(--tinta);opacity:.78;margin-left:6px;letter-spacing:0;text-transform:none}
 .panelG{position:relative;z-index:3;padding:4px 12px 18px}
-.heroe{display:flex;justify-content:space-between;align-items:flex-end;column-gap:8px;min-height:80px;padding:0 4px;text-shadow:0 1px 8px rgba(0,0,0,.75)}
+.heroe{display:flex;justify-content:space-between;align-items:flex-end;column-gap:8px;container-type:inline-size;min-height:80px;padding:0 4px;text-shadow:0 1px 8px rgba(0,0,0,.75)}
 /* Primero cede la columna del gastado; la previsión solo parte línea si aun así no cabe. */
 .heroe>div:first-child{flex-shrink:1000000}
 .heroe .rot{color:var(--tinta);opacity:.9}
-.gordo{display:block;font:800 48px/50px var(--fTitulo);letter-spacing:-.02em;background:linear-gradient(180deg,var(--odo1) 30%,var(--odo2) 75%,var(--odo3));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px var(--sombra));text-shadow:none}
+/* El gastado encoge según sus cifras (--n) para dejar 124px a su € y a la previsión. */
+.gordo{display:block;font:800 min(48px,(100cqw - 124px)/(var(--n)*.56))/50px var(--fTitulo);letter-spacing:-.02em;background:linear-gradient(180deg,var(--odo1) 30%,var(--odo2) 75%,var(--odo3));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px var(--sombra));text-shadow:none}
 .gordo em{font:700 22px var(--fTitulo);font-style:normal;margin-left:4px}
 .prev{text-align:right}
 .prev .rot{display:block}
